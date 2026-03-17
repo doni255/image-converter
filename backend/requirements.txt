@@ -2,3 +2,5 @@ fastapi
 uvicorn[standard]
 pillow
 python-multipart
+asyncpg
+python-dotenv

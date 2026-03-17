@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+
+# Env files
+backend/.env
+frontend/.env
+
+# Build outputs
+frontend/dist

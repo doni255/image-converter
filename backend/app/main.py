@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import base64
+import os
 from typing import Optional
 
+import asyncpg
 from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 from app.services.image_conversion import (
@@ -14,6 +17,8 @@ from app.services.image_conversion import (
     convert_to_webp,
     validate_image_file,
 )
+
+load_dotenv()
 
 
 class ImageConversionResult(BaseModel):
@@ -61,7 +66,17 @@ app.add_middleware(
 
 @app.get("/health")
 async def health_check() -> dict[str, str]:
-    return {"status": "healthy"}
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        return {"status": "healthy", "database": "not_configured"}
+
+    try:
+        connection = await asyncpg.connect(database_url)
+        await connection.fetchval("SELECT 1")
+        await connection.close()
+        return {"status": "healthy", "database": "connected"}
+    except Exception:
+        return {"status": "degraded", "database": "unreachable"}
 
 
 @app.post("/api/convert/webp", response_model=ImageConversionResponse)
